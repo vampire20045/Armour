@@ -192,25 +192,24 @@ Armour employs a hybrid edge-cloud architecture for optimal performance and reli
 ## 📦 Installation
 
 ### Prerequisites
-```bash
-# For firmware development
+
+#### For Firmware Development
 - ARM GCC toolchain
 - OpenOCD or similar debugger
 - Python 3.8+ (for ML pipeline)
 
-# For backend development
+#### For Backend Development
 - Node.js 16+ or Python 3.8+
 - Docker and Docker Compose
 - Cloud CLI tools (AWS/Azure/GCP)
 
-# For frontend development
+#### For Frontend Development
 - Node.js 16+
 - npm or yarn
 
-# For mobile app development
+#### For Mobile App Development
 - React Native CLI / Flutter SDK
 - Android Studio / Xcode
-```
 
 ### Clone Repository
 ```bash
@@ -282,10 +281,15 @@ python deploy.py
 
 ### Data Collection
 ```python
-# Example: Access sensor data via API
+# Example: Access sensor data via API with authentication
 import requests
 
-response = requests.get('https://api.armour.dev/sensors/latest')
+headers = {
+    'Authorization': 'Bearer YOUR_API_TOKEN',
+    'Content-Type': 'application/json'
+}
+
+response = requests.get('https://api.armour.dev/sensors/latest', headers=headers)
 data = response.json()
 print(f"Heart Rate: {data['ppg']['heart_rate']} bpm")
 print(f"Temperature: {data['temperature']['value']} °C")
@@ -459,5 +463,3 @@ Armour is designed to assist in seizure detection but should not replace profess
 ---
 
 **Made with ❤️ by the Armour Team**
-
-*Last Updated: January 2026*
