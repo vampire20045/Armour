@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<Imaginet version="2.0.0.0">
+	<Compound unit="5a78ce5f-8eb3-4c12-b97c-61e670dae628">
+		<Nodes>
+			<UnitNode id="node_3" x="-560.1977423677856" y="428.85317917636326" enabled="true" profiling="false" name="Local Camera Video" unit="ImagimobStudio.Modules.LiveVideoTrack" />
+			<UnitNode id="node_5" x="378.82833333333383" y="232.10500000000002" enabled="true" profiling="false" name="my_converted_model.imunit TFLite Model" unit="Imaginet.Units.TensorFlowLite.TfLiteModel">
+				<Int32Argument param="model_arena_size">10000</Int32Argument>
+				<StringArgument param="file_path">my_converted_model.tflite</StringArgument>
+			</UnitNode>
+			<UnitNode id="node_7" x="-168.07457608826417" y="241.89664626151972" enabled="true" profiling="false" unit="Imaginet.Units.Math.Cast">
+				<StringArgument param="output_type">int8</StringArgument>
+			</UnitNode>
+			<UnitNode id="node_2" x="1533.5183985843355" y="459.4707958132817" enabled="true" profiling="false" unit="ImagimobStudio.Modules.BoundingBoxTrack" />
+			<UnitNode id="node_8" x="708.117824114523" y="457.4886787998047" enabled="true" profiling="false" unit="Imaginet.Units.Math.Dequantize" />
+			<UnitNode id="node_0" x="-1150.9381383474492" y="240.7471809593852" enabled="true" profiling="false" unit="Imaginet.Units.Io.Camera">
+				<StringArgument param="resolution">1280 720 30</StringArgument>
+				<StringArgument param="output_type">uint8</StringArgument>
+			</UnitNode>
+			<UnitNode id="node_4" x="1124.0988891558245" y="459.5106120502882" enabled="true" profiling="false" unit="Imaginet.Units.Signal.DetectionFilter" />
+			<UnitNode id="node_6" x="-563.8601908871823" y="240.96297345783762" enabled="true" profiling="false" unit="Imaginet.Units.Signal.ImagePadding">
+				<Int32Argument param="target_width">2</Int32Argument>
+				<Int32Argument param="target_height">5</Int32Argument>
+			</UnitNode>
+		</Nodes>
+		<Connections>
+			<Connection>
+				<Source node="node_0" param="data" />
+				<Target node="node_3" param="data" />
+			</Connection>
+			<Connection>
+				<Source node="node_4" param="output" />
+				<Target node="node_2" param="data" />
+			</Connection>
+			<Connection>
+				<Source node="node_6" param="output" />
+				<Target node="node_7" param="input" />
+			</Connection>
+			<Connection>
+				<Source node="node_0" param="data" />
+				<Target node="node_6" param="input" />
+			</Connection>
+			<Connection>
+				<Source node="node_7" param="output" />
+				<Target node="node_5" param="input" />
+			</Connection>
+			<Connection>
+				<Source node="node_5" param="output" />
+				<Target node="node_8" param="input" />
+			</Connection>
+			<Connection>
+				<Source node="node_8" param="output" />
+				<Target node="node_4" param="input" />
+			</Connection>
+		</Connections>
+	</Compound>
+</Imaginet>

@@ -1,0 +1,47 @@
+{
+  "cdv_requirements": {
+    "tflm": {
+      "accuracy": {
+        "float": 98.0,
+        "int8x8": 98.0,
+        "int16x8": 98.0
+      },
+      "mae": {
+        "float": 1.0,
+        "int8x8": 1.0,
+        "int16x8": 1.0
+      },
+      "scratch_mem_kb": {
+        "float": 999.0,
+        "int8x8": 999.0,
+        "int16x8": 999.0
+      }
+    }
+  },
+  "data": {
+    "validation_data": {
+      "base_folder": "C:\\Users\\GuptaAr\\Documents\\I2i\\web\\model\\codegen",
+      "data_file": "C:/Users/GuptaAr/Documents/I2i/web/model/codegen/temp",
+      "data_mode": "random",
+      "col_idx": [
+        0,
+        998
+      ],
+      "dataset_structure": "npz",
+      "max_samples": 1
+    }
+  },
+  "model": {
+    "key_model": "my_converted_model",
+    "load_model": "C:/Users/GuptaAr/Documents/I2i/web/model/my_converted_model.tflite",
+    "model_task": "classification",
+    "optimization_settings": {
+      "quantization": [
+        "float"
+      ],
+      "sparsity": false,
+      "target": "PSE84_M33_NNLITE2"
+    }
+  },
+  "version": "2.0.0"
+}

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Sensor Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-emg: #f43f5e;
+            --accent-eda: #3b82f6;
+            --accent-temp: #10b981;
+            --accent-acc: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 0 10px;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .connected {
+            background: #065f46;
+            color: #34d399;
+        }
+
+        .disconnected {
+            background: #7f1d1d;
+            color: #f87171;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid #334155;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .current-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .chart-container {
+            height: 250px;
+            position: relative;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>Live Sensor Dashboard</h1>
+        <div id="status" class="status-badge disconnected">Disconnected</div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- EMG Chart -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">EMG (Electromyography)</span>
+                <span id="emg-val" class="current-value" style="color: var(--accent-emg)">--</span>
+            </div>
+            <div class="chart-container">
+                <canvas id="emgChart"></canvas>
+            </div>
+        </div>
+
+        <!-- EDA Chart -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">EDA (Electrodermal Activity)</span>
+                <span id="eda-val" class="current-value" style="color: var(--accent-eda)">--</span>
+            </div>
+            <div class="chart-container">
+                <canvas id="edaChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Temperature Chart -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Temperature (°C)</span>
+                <span id="temp-val" class="current-value" style="color: var(--accent-temp)">--</span>
+            </div>
+            <div class="chart-container">
+                <canvas id="tempChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Accelerometer Chart -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Accelerometer (G's)</span>
+                <span id="acc-val" class="current-value" style="color: var(--accent-acc)">--</span>
+            </div>
+            <div class="chart-container">
+                <canvas id="accChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const MAX_POINTS = 100;
+        const charts = {};
+
+        function initChart(id, label, color, min, max) {
+            const ctx = document.getElementById(id).getContext('2d');
+            return new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array(MAX_POINTS).fill(''),
+                    datasets: [{
+                        label: label,
+                        data: Array(MAX_POINTS).fill(null),
+                        borderColor: color,
+                        backgroundColor: color + '20',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: { color: '#334155' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: { display: false }
+                    },
+                    plugins: { legend: { display: false } },
+                    animation: { duration: 0 }
+                }
+            });
+        }
+
+        // Initialize Charts
+        charts.emg = initChart('emgChart', 'EMG', '#f43f5e');
+        charts.eda = initChart('edaChart', 'EDA', '#3b82f6');
+        charts.temp = initChart('tempChart', 'Temp', '#10b981');
+
+        // ACC Chart needs 3 datasets
+        const accCtx = document.getElementById('accChart').getContext('2d');
+        charts.acc = new Chart(accCtx, {
+            type: 'line',
+            data: {
+                labels: Array(MAX_POINTS).fill(''),
+                datasets: [
+                    { label: 'X', data: Array(MAX_POINTS).fill(null), borderColor: '#f59e0b', borderWidth: 1.5, pointRadius: 0, fill: false },
+                    { label: 'Y', data: Array(MAX_POINTS).fill(null), borderColor: '#8b5cf6', borderWidth: 1.5, pointRadius: 0, fill: false },
+                    { label: 'Z', data: Array(MAX_POINTS).fill(null), borderColor: '#06b6d4', borderWidth: 1.5, pointRadius: 0, fill: false }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { grid: { color: '#334155' }, ticks: { color: '#94a3b8' } },
+                    x: { display: false }
+                },
+                plugins: { legend: { display: true, labels: { color: '#94a3b8' } } },
+                animation: { duration: 0 }
+            }
+        });
+
+        function updateChart(chart, value) {
+            chart.data.datasets[0].data.push(value);
+            chart.data.datasets[0].data.shift();
+            chart.update();
+        }
+
+        function updateAccChart(chart, acc) {
+            chart.data.datasets[0].data.push(acc.x);
+            chart.data.datasets[1].data.push(acc.y);
+            chart.data.datasets[2].data.push(acc.z);
+            chart.data.datasets[0].data.shift();
+            chart.data.datasets[1].data.shift();
+            chart.data.datasets[2].data.shift();
+            chart.update();
+        }
+
+        // WebSocket Connection
+        function connect() {
+            const socket = new WebSocket('ws://localhost:8765');
+            const status = document.getElementById('status');
+
+            socket.onopen = () => {
+                status.textContent = 'Connected';
+                status.className = 'status-badge connected';
+            };
+
+            socket.onclose = () => {
+                status.textContent = 'Disconnected';
+                status.className = 'status-badge disconnected';
+                setTimeout(connect, 2000);
+            };
+
+            socket.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+
+                if (data.emg) {
+                    document.getElementById('emg-val').textContent = data.emg.toFixed(2);
+                    updateChart(charts.emg, data.emg);
+                }
+                if (data.eda) {
+                    document.getElementById('eda-val').textContent = data.eda.toFixed(2);
+                    updateChart(charts.eda, data.eda);
+                }
+                if (data.temp) {
+                    document.getElementById('temp-val').textContent = data.temp.toFixed(2);
+                    updateChart(charts.temp, data.temp);
+                }
+                if (data.acc) {
+                    document.getElementById('acc-val').textContent = `X:${data.acc.x.toFixed(2)} Y:${data.acc.y.toFixed(2)} Z:${data.acc.z.toFixed(2)}`;
+                    updateAccChart(charts.acc, data.acc);
+                }
+            };
+        }
+
+        connect();
+    </script>
+</body>
+
+</html>

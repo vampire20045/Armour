@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arduino Health Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        h2 {
+            margin-top: 0;
+            color: #555;
+        }
+        .reading {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0066cc;
+            margin: 10px 0;
+        }
+        .chart-container {
+            height: 250px;
+        }
+        .connection-status {
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .connected {
+            color: green;
+        }
+        .disconnected {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <h1>Armour health monitoring system </h1>
+    
+  
+    
+    <div class="dashboard">
+        <div class="card">
+            <h2>Body Temperature</h2>
+            <div class="reading" id="temperature">--°C</div>
+            <div class="chart-container">
+                <canvas id="temperatureChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>GSR (Galvanic Skin Response)</h2>
+            <div class="reading" id="gsr">--</div>
+            <div class="chart-container">
+                <canvas id="gsrChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>EMG (Electromyography)</h2>
+            <div class="reading" id="emg">--</div>
+            <div class="chart-container">
+                <canvas id="emgChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize charts
+        const maxDataPoints = 50;
+        const createChart = (elementId, label, color) => {
+            const ctx = document.getElementById(elementId).getContext('2d');
+            return new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array(maxDataPoints).fill(''),
+                    datasets: [{
+                        label: label,
+                        data: [],
+                        borderColor: color,
+                        borderWidth: 2,
+                        fill: false,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    },
+                    animation: {
+                        duration: 0
+                    }
+                }
+            });
+        };
+        
+        const tempChart = createChart('temperatureChart', 'Temperature (°C)', '#ff6384');
+        const gsrChart = createChart('gsrChart', 'GSR', '#36a2eb');
+        const emgChart = createChart('emgChart', 'EMG', '#4bc0c0');
+        
+        // WebSocket connection
+        const connectWebSocket = () => {
+            const socket = new WebSocket('ws://localhost:8765');
+            const statusElement = document.getElementById('connection-status');
+            
+            socket.onopen = () => {
+                statusElement.textContent = 'WebSocket: Connected';
+                statusElement.className = 'connection-status connected';
+            };
+            
+            socket.onclose = () => {
+                statusElement.textContent = 'WebSocket: Disconnected';
+                statusElement.className = 'connection-status disconnected';
+                // Try to reconnect after 5 seconds
+                setTimeout(connectWebSocket, 5000);
+            };
+            
+            socket.onerror = (error) => {
+                console.error('WebSocket error:', error);
+            };
+            
+            socket.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    
+                    // Update readings
+                    document.getElementById('temperature').textContent = `${data.temperature.toFixed(2)}°C`;
+                    document.getElementById('gsr').textContent = data.gsr;
+                    document.getElementById('emg').textContent = data.emg;
+                    
+                    // Update charts
+                    const updateChart = (chart, value) => {
+                        if (chart.data.datasets[0].data.length >= maxDataPoints) {
+                            chart.data.datasets[0].data.shift();
+                        }
+                        chart.data.datasets[0].data.push(value);
+                        chart.update();
+                    };
+                    
+                    updateChart(tempChart, data.temperature);
+                    updateChart(gsrChart, data.gsr);
+                    updateChart(emgChart, data.emg);
+                    
+                } catch (e) {
+                    console.error('Error processing message:', e);
+                }
+            };
+            
+            return socket;
+        };
+        
+        // Start WebSocket connection
+        let socket = connectWebSocket();
+    </script>
+</body>
+</html>

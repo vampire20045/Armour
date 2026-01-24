@@ -1,0 +1,44 @@
+[INFO] 
+ml-coretools 3.0.1.9035 based on TensorFlow 2.19.0 and ethos-u-vela 4.5.0
+    ml-coretools-middleware-streaming 3.1.0.15831
+    ml-coretools-tflm-qemu-images 3.1.0.15831
+
+[INFO] Loading tflite model C:\Users\GuptaAr\Documents\I2i\web\model\my_converted_model.tflite ...
+[INFO] Loading tflite model C:\Users\GuptaAr\Documents\I2i\web\model\my_converted_model.tflite through the tflite interpreter...
+[ERROR] Regular TensorFlow ops are not supported by this interpreter. Make sure you invoke the Flex delegate before inference.Node number 1 (Flex) failed to prepare.
+[ERROR] Failed to load tflite model.
+Exception returned: Regular TensorFlow ops are not supported by this interpreter. Make sure you invoke the Flex delegate before inference.Node number 1 (Flex) failed to prepare.
+
+
+[ERROR] The deployment failed:
+Failed to load tflite model.
+Exception returned: Regular TensorFlow ops are not supported by this interpreter. Make sure you invoke the Flex delegate before inference.Node number 1 (Flex) failed to prepare.
+
+
+[ERROR] Failed to load tflite model.
+Exception returned: Regular TensorFlow ops are not supported by this interpreter. Make sure you invoke the Flex delegate before inference.Node number 1 (Flex) failed to prepare.
+
+Traceback (most recent call last):
+  File "tflite_misc_functions.py", line 88, in load_interpreter
+  File "tensorflow\lite\python\interpreter.py", line 554, in allocate_tensors
+RuntimeError: Regular TensorFlow ops are not supported by this interpreter. Make sure you invoke the Flex delegate before inference.Node number 1 (Flex) failed to prepare.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "parse_model.py", line 387, in load_tflite_model_from_tflite
+  File "tflite_misc_functions.py", line 96, in load_interpreter
+Exception: Regular TensorFlow ops are not supported by this interpreter. Make sure you invoke the Flex delegate before inference.Node number 1 (Flex) failed to prepare.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "ml-coretools.py", line 154, in main
+  File "deploy_script.py", line 45, in deploy_script
+  File "parse_model.py", line 175, in __init__
+  File "parse_model.py", line 393, in load_tflite_model_from_tflite
+Exception: Failed to load tflite model.
+Exception returned: Regular TensorFlow ops are not supported by this interpreter. Make sure you invoke the Flex delegate before inference.Node number 1 (Flex) failed to prepare.
+
+
+[INFO] The log file is located at C:/Users/GuptaAr/Documents/I2i/web/model/codegen/temp\coretools_20260112124119.log
