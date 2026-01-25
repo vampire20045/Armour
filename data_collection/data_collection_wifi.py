@@ -9,11 +9,11 @@ import re
 # --- CONFIGURATION ---
 BROKER = "broker.hivemq.com"
 PORT = 1883
-TOPIC = "ledstatus"
+TOPIC = "ARMOR_DATA"
 DATA_DIR = 'data/true'
 
 # 0 = Normal, 1 = Seizure
-CURRENT_LABEL = 1          
+CURRENT_LABEL = 1      
 
 RECORD_DURATION = 60       # Seconds
 TARGET_HZ = 17            # Target Sampling Rate
