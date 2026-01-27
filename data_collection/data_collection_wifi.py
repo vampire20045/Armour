@@ -10,10 +10,10 @@ import re
 BROKER = "broker.hivemq.com"
 PORT = 1883
 TOPIC = "ARMOR_DATA"
-DATA_DIR = 'data/true'
+DATA_DIR = r'C:\Users\Rohith\Desktop\Machine_Learning\Deep learning\model_imu\Armour\data\false'
 
 # 0 = Normal, 1 = Seizure
-CURRENT_LABEL = 1      
+CURRENT_LABEL = 0      
 
 RECORD_DURATION = 60       # Seconds
 TARGET_HZ = 17            # Target Sampling Rate

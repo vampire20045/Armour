@@ -11,7 +11,7 @@ import time
 BROKER = "broker.hivemq.com"
 PORT = 1883
 TOPIC = "ARMOR_DATA"
-MODEL_PATH = 'seizure_fft_model.h5' 
+MODEL_PATH = r'C:\Users\Rohith\Desktop\Machine_Learning\Deep learning\model_imu\Armour\model_files\seizure_fft_model.h5' 
 SAMPLING_RATE = 17
 WINDOW_SECONDS = 6
 WINDOW_SIZE = int(SAMPLING_RATE * WINDOW_SECONDS) # 102

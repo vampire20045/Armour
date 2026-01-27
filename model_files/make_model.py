@@ -68,8 +68,8 @@ def create_dataset(df, window_size, step_size):
 
 # --- 1. LOAD DATA ---
 print("Loading data...")
-df_false = pd.read_csv('combined_false.csv')
-df_true = pd.read_csv('combined_true.csv')
+df_false = pd.read_csv('Armour\model_files\combined_false.csv')
+df_true = pd.read_csv('Armour\model_files\combined_true.csv')
 
 print("Processing windows & computing FFT...")
 X_false, y_false = create_dataset(df_false, WINDOW_SIZE, STEP_SIZE)

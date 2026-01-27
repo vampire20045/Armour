@@ -2,7 +2,7 @@ import os
 import pandas as pd
 
 # --- CONFIGURATION ---
-DATA_DIR = r'C:\Users\Rohith\Desktop\Machine_Learning\Deep learning\model_imu\data'
+DATA_DIR = r'C:\Users\Rohith\Desktop\Machine_Learning\Deep learning\model_imu\Armour\data'
 # Exact time interval for 17Hz (1 second / 17)
 SAMPLING_INTERVAL = pd.Timedelta(seconds=1/17) 
 
