@@ -13,11 +13,13 @@ Epileptic seizures can be sudden and life-threatening. Continuous monitoring wit
 The wearable watch collects synchronized sensor streams, typically including:
 - Accelerometer (3-axis) — for movement and convulsion detection
 - Gyroscope (3-axis) — orientation and motion dynamics
+- EDA (electrodermal activity / GSR) — sympathetic nervous system arousal
+- EMG (electromyography) — muscle activity useful for convulsion detection
 - PPG / optical sensor — heart rate and pulse waveform
 - (Optional) ECG or dry-electrode signals — cardiac and electrical activity
 - Ambient sensors (optional) — temperature, proximity
 
-Sensor sampling rates, power budgets, and synchronization are configured to balance detection performance and battery life.
+Sensor sampling rates, power budgets, and synchronization are configured to balance detection performance and battery life. In this project we prioritize EDA and EMG signals to reduce or eliminate dependence on EEG sensors while still detecting and predicting seizures and convulsive events.
 
 ## On-Device ML (Edge)
 - Models: lightweight architectures (e.g., small CNNs, 1D-CNN, temporal convs, LSTM/GRU with pruning, or quantized transformers) trained on preprocessed time-series features (raw windows, FFT, spectrograms, statistical features).
