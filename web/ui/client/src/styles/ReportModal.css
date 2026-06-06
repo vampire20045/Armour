@@ -1,0 +1,323 @@
+/* ═══════════════════════════════════════════════
+   ReportModal — clinical AI report viewer
+   ═══════════════════════════════════════════════ */
+
+/* ── Overlay ── */
+.rm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: rm-fade 0.2s ease;
+}
+@keyframes rm-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── Modal container ── */
+.rm-container {
+  background: hsla(222, 47%, 8%, 0.97);
+  border: 1px solid var(--glass-border, rgba(255,255,255,0.07));
+  border-radius: 20px;
+  width: min(900px, 94vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: 0 32px 80px -12px rgba(0,0,0,0.8);
+  backdrop-filter: blur(20px);
+  animation: rm-up 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+}
+@keyframes rm-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* ── Top bar ── */
+.rm-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.2rem 1.75rem 1rem;
+  border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.07));
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  background: hsla(222, 47%, 8%, 0.97);
+  backdrop-filter: blur(20px);
+  z-index: 1;
+}
+.rm-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.rm-brand {
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--accent-primary, hsl(190,80%,50%));
+}
+.rm-report-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-secondary, #94a3b8);
+}
+.rm-topbar-right {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.rm-print-btn {
+  padding: 0.45rem 1rem;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--glass-border, rgba(255,255,255,0.1));
+  border-radius: 8px;
+  color: var(--text-secondary, #94a3b8);
+  font-size: 0.82rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.rm-print-btn:hover {
+  background: rgba(255,255,255,0.12);
+  color: var(--text-primary, #f8fafc);
+}
+.rm-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: none;
+  border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
+  color: var(--text-dim, #64748b);
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s, color 0.18s;
+}
+.rm-close-btn:hover {
+  background: rgba(239,68,68,0.15);
+  color: #f87171;
+  border-color: rgba(239,68,68,0.3);
+}
+
+/* ── Patient row ── */
+.rm-patient-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.4rem 1.75rem;
+  flex-wrap: wrap;
+}
+.rm-patient-name {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--text-primary, #f8fafc);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.6rem;
+}
+.rm-meta-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 0.85rem;
+  align-items: baseline;
+}
+.rm-meta-lbl {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-dim, #64748b);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.rm-meta-val {
+  font-size: 0.82rem;
+  color: var(--text-secondary, #94a3b8);
+}
+.rm-badges {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+.rm-status-badge,
+.rm-risk-badge {
+  padding: 0.35rem 1rem;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* badge colours */
+.badge--green  { background: rgba(34,197,94,0.18);  color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+.badge--yellow { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+.badge--red    { background: rgba(239,68,68,0.18);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+.risk--low     { background: rgba(34,197,94,0.1);   color: #86efac; border: 1px solid rgba(34,197,94,0.2); }
+.risk--medium  { background: rgba(245,158,11,0.1);  color: #fcd34d; border: 1px solid rgba(245,158,11,0.2); }
+.risk--high    { background: rgba(239,68,68,0.1);   color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+.risk--unknown { background: rgba(100,116,139,0.1); color: #94a3b8; border: 1px solid rgba(100,116,139,0.2); }
+
+/* ── Divider ── */
+.rm-divider {
+  height: 1px;
+  background: var(--glass-border, rgba(255,255,255,0.07));
+  margin: 0 1.75rem;
+}
+
+/* ── Section ── */
+.rm-section {
+  padding: 1.1rem 1.75rem 0;
+}
+.rm-section:last-child {
+  padding-bottom: 1.4rem;
+}
+.rm-section-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-dim, #64748b);
+  margin-bottom: 0.65rem;
+}
+.rm-summary, .rm-notes {
+  font-size: 0.9rem;
+  color: var(--text-secondary, #94a3b8);
+  line-height: 1.65;
+  margin: 0;
+}
+
+/* ── Findings table ── */
+.rm-findings {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.845rem;
+}
+.rm-findings th {
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-dim, #64748b);
+  padding: 0.5rem 0.85rem;
+  border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.07));
+}
+.rm-findings td {
+  padding: 0.6rem 0.85rem;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: var(--text-secondary, #94a3b8);
+}
+.rm-findings tr:last-child td { border-bottom: none; }
+.rm-findings tbody tr:hover td {
+  background: rgba(255,255,255,0.025);
+}
+.rm-finding-sensor {
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc) !important;
+  white-space: nowrap;
+  width: 180px;
+}
+.rm-finding-obs { line-height: 1.5; }
+.rm-sig {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sig--normal   { background: rgba(34,197,94,0.15);  color: #4ade80; }
+.sig--elevated { background: rgba(245,158,11,0.15); color: #fbbf24; }
+.sig--reduced  { background: rgba(6,182,212,0.15);  color: #22d3ee; }
+.sig--abnormal { background: rgba(239,68,68,0.15);  color: #f87171; }
+.sig--unknown  { background: rgba(100,116,139,0.12); color: #94a3b8; }
+
+/* ── Recommendations ── */
+.rm-recs {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.rm-recs li {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.45rem 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary, #94a3b8);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  line-height: 1.5;
+}
+.rm-recs li::before {
+  content: '→';
+  color: var(--accent-primary, hsl(190,80%,50%));
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.rm-recs li:last-child { border-bottom: none; }
+
+/* ── Stats toggle ── */
+.rm-stats-toggle {
+  background: none;
+  border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
+  border-radius: 8px;
+  padding: 0.45rem 0.9rem;
+  color: var(--text-dim, #64748b);
+  font-size: 0.8rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.rm-stats-toggle:hover {
+  background: rgba(255,255,255,0.06);
+  color: var(--text-secondary, #94a3b8);
+}
+.rm-toggle-arrow { font-size: 0.65rem; }
+
+/* ── Stats table ── */
+.rm-stats {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  margin-top: 0.65rem;
+}
+.rm-stats th {
+  text-align: left;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-dim, #64748b);
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.07));
+}
+.rm-stats td {
+  padding: 0.45rem 0.75rem;
+  color: var(--text-secondary, #94a3b8);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.rm-stats tr:last-child td { border-bottom: none; }
+.rm-mono { font-family: 'Fira Code', 'Courier New', monospace; font-size: 0.78rem; }
+
+/* ── Footer ── */
+.rm-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.9rem 1.75rem 1.2rem;
+  font-size: 0.7rem;
+  color: var(--text-dim, #475569);
+  border-top: 1px solid var(--glass-border, rgba(255,255,255,0.07));
+  margin-top: 0.5rem;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}

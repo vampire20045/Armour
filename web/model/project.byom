@@ -1,0 +1,38 @@
+{
+  "version": "0.0",
+  "target": 3,
+  "noCleanup": false,
+  "modelPath": "my_converted_model.tflite",
+  "inputShape": "5,2",
+  "outputPath": "codegen",
+  "cPrefix": "IMAI_",
+  "outputModelName": "model",
+  "quantizationEnabled": false,
+  "quantizationType": 0,
+  "sparsityEnabled": false,
+  "quantizationData": {
+    "type": 0,
+    "path": "",
+    "startColumn": 0,
+    "numColumn": 100000000,
+    "sampleCount": 1000
+  },
+  "float32Api": true,
+  "validationEnabled": false,
+  "validationData": {
+    "type": 0,
+    "path": "",
+    "startColumn": 0,
+    "numColumn": 100000000,
+    "sampleCount": 1000
+  },
+  "interpreterless": false,
+  "ethosUSystemConfig": 0,
+  "ethosUMemoryMode": 0,
+  "ethosUOptimize": 1,
+  "ethosUTensorAllocator": 2,
+  "ethosUArenaCacheSize": 2936012,
+  "ethosURecursionLimit": 1000,
+  "ethosUMaxBlockDependency": 3,
+  "overrideArenaSize": 0
+}
